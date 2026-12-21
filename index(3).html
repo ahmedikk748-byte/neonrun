@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070b18"><title>NEON RUN: Uprising v3.2</title>
+<style>
+:root{--bg:#070b18;--panel:#101a31;--panel2:#172746;--line:#344b72;--cyan:#68f6e5;--pink:#ff639f;--gold:#ffd36b;--muted:#9aacca}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f5f8ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 10%,#1b2b50 0,#070b18 65%)}
+#app{position:relative;width:min(100vw,540px);height:min(100dvh,960px);overflow:hidden;background:#080e20;border-inline:1px solid #27395b;box-shadow:0 0 90px #0009}
+canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hudbox{display:flex;gap:7px}.chip{background:#0b1530d9;border:1px solid #3b5279;border-radius:13px;padding:8px 11px;backdrop-filter:blur(10px);min-width:67px}.chip small{display:block;color:#9eb0d0;font-size:9px;letter-spacing:1.5px;font-weight:900}.chip b{font-size:18px}.iconbtn{pointer-events:auto;background:#111e39dd;color:white;border:1px solid #49618b;border-radius:12px;width:40px;height:40px;font-size:17px}
+#touch{position:absolute;z-index:2;bottom:25px;left:0;right:0;padding:0 20px;display:flex;justify-content:space-between;pointer-events:none}.touchbtn{pointer-events:auto;width:68px;height:68px;border:1px solid #7890b877;border-radius:22px;background:#172b4dcc;color:white;font-size:27px;font-weight:900;backdrop-filter:blur(8px)}
+.screen{position:absolute;z-index:4;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,#070b18d9,#070b18f5);overflow:auto}
+.hidden{display:none!important}.panel{width:100%;max-width:430px;max-height:100%;overflow:auto;background:linear-gradient(145deg,#172746f5,#0e172cf5);border:1px solid #3a527a;border-radius:25px;padding:22px;box-shadow:0 24px 80px #0009}
+.brand{font-size:clamp(38px,11vw,57px);font-weight:1000;letter-spacing:-3px;line-height:1;text-shadow:0 0 28px #62f5e577}.brand em{font-style:normal;color:var(--cyan)}.eyebrow{font-size:10px;font-weight:950;letter-spacing:3px;color:var(--cyan);margin-bottom:10px}
+h1{font-size:25px;margin:9px 0 5px}h2{font-size:18px;margin:0 0 10px}p{font-size:13px;line-height:1.5;color:#b5c5e0;margin:8px 0 16px}
+.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:950;font-size:14px;color:#06131d;background:linear-gradient(100deg,#68f6e5,#9af5ad);width:100%;box-shadow:0 7px 25px #68f6e533}
+.btn.alt{background:#192b4b;color:#eff7ff;border:1px solid #49628c;box-shadow:none}.btn.pink{background:linear-gradient(100deg,#ff639f,#ff9b9e)}.btn:disabled{opacity:.45}
+.menugrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.menuitem{background:#142440;border:1px solid #3d557e;color:#eff7ff;border-radius:14px;padding:13px 10px;text-align:left;font-weight:850}.menuitem span{display:block;font-size:10px;color:#a6bad9;font-weight:600;margin-top:4px}
+.profile{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #3b5279;background:#101d37;border-radius:16px;margin:15px 0}.avatar{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#62f5e5,#7d7bff);font-size:27px;box-shadow:0 0 25px #62f5e544}.profile strong{display:block}.profile small{color:#a7bad8;font-size:11px}
+.field{width:100%;border:1px solid #405a82;background:#0d1930;color:white;border-radius:12px;padding:12px;font:inherit;outline:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#dce7fa;font-size:13px}.row small{color:#9aacca}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.skin{background:#101d37;border:1px solid #3b5279;border-radius:14px;color:white;padding:10px 5px;min-width:0}.skin.sel{border:2px solid var(--cyan);background:#19334b}.skin.lock{opacity:.58}.swatch{width:35px;height:35px;border-radius:50%;margin:0 auto 7px;box-shadow:0 0 18px currentColor;position:relative}.swatch:after{content:'';position:absolute;inset:8px;border-radius:50%;background:#ffffff55}.skin b{font-size:11px;display:block}.skin small{font-size:9px;color:#a7bad8}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:13px 0}.statcard{background:#101d37;border:1px solid #354c72;border-radius:13px;padding:12px}.statcard small{display:block;color:#9aacca;font-size:9px;letter-spacing:1px}.statcard b{font-size:21px;color:var(--cyan)}
+.save{background:#101d37;border:1px solid #354c72;border-radius:14px;padding:12px;margin:8px 0;text-align:left}.save strong{display:block}.save small{color:#9aacca;font-size:11px}
+.note{font-size:10px;color:#8499bd;text-align:center;margin-top:12px}
+#toast{position:absolute;z-index:5;top:75px;left:50%;transform:translateX(-50%);background:#152746ed;border:1px solid #55729b;border-radius:22px;padding:8px 13px;font-size:12px;font-weight:850;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#bossbar{position:absolute;z-index:3;top:76px;left:16%;width:68%;height:5px;background:#243553;border-radius:9px;overflow:hidden;display:none}#bossfill{height:100%;width:0;background:linear-gradient(90deg,#ff639f,#ffd36b)}
+</style></head>
+<body><main id="app">
+<canvas id="game"></canvas>
+<div class="hud" id="hud">
+ <div class="hudbox"><div class="chip"><small>СЧЁТ</small><b id="score">0</b></div><div class="chip"><small>ЯДРА</small><b id="runCores">0</b></div></div>
+ <div class="hudbox"><div class="chip"><small>РЕКОРД</small><b id="bestHud">0</b></div><button class="iconbtn" id="pauseBtn">Ⅱ</button></div>
+</div>
+<div id="bossbar"><div id="bossfill"></div></div>
+<div id="toast"></div>
+<div id="touch"><button class="touchbtn" id="left" aria-label="Движение влево">←</button><button class="touchbtn" id="right" aria-label="Движение вправо">→</button></div>
+
+<section class="screen hidden" id="gameScreenDummy" style="pointer-events:none;background:transparent"></section>
+<section class="screen" id="mainMenu"><div class="panel">
+ <div class="eyebrow">ARCADE EXPERIENCE · SEASON 01</div><div class="brand">NEON<em>RUN</em></div>
+ <p>ПРОРВИСЬ СКВОЗЬ ГОРОД БУДУЩЕГО. Собирай энергию, открывай корабли и бей собственные рекорды.</p>
+ <div class="profile"><div class="avatar" id="menuAvatar">✦</div><div style="flex:1;min-width:0"><strong id="menuName">Пилот</strong><small id="menuRank">Новичок · Уровень 1</small></div><button class="iconbtn" id="profileQuick">✎</button></div>
+ <button class="btn" id="startBtn">▶  НАЧАТЬ ЗАБЕГ</button>
+ <div class="menugrid">
+  <button class="menuitem" id="skinsBtn">✧ Ангар<span>Скины и корабли</span></button>
+  <button class="menuitem" id="mapsBtn">▧ Карты<span>Выбор игровой локации</span></button>
+  <button class="menuitem" id="profileBtn">◎ Профиль<span>Статистика пилота</span></button>
+  <button class="menuitem" id="savesBtn">▤ Сохранения<span>Слоты и продолжение</span></button>
+  <button class="menuitem" id="settingsBtn">⚙ Настройки<span>Звук и графика</span></button>
+ </div><div class="note">Прогресс сохраняется в браузере на этом устройстве.</div>
+</div></section>
+
+<section class="screen hidden" id="profileScreen"><div class="panel">
+ <div class="eyebrow">PILOT ID · PERSONAL RECORD</div><h1>Личный профиль</h1>
+ <div class="profile"><div class="avatar" id="profileAvatar">✦</div><div style="flex:1"><strong id="profileName">Пилот</strong><small id="profileSub">Уровень 1</small></div></div>
+ <label class="row">Имя пилота</label><input class="field" id="nameInput" maxlength="18" placeholder="Введи имя">
+ <div class="statgrid"><div class="statcard"><small>ЛУЧШИЙ СЧЁТ</small><b id="profileBest">0</b></div><div class="statcard"><small>ЗАБЕГОВ</small><b id="profileRuns">0</b></div><div class="statcard"><small>СОБРАНО ЯДЕР</small><b id="profileCores">0</b></div><div class="statcard"><small>ОТКРЫТО СКИНОВ</small><b id="profileSkins">1/18</b></div></div>
+ <div class="row"><span>Прогресс уровня</span><small id="xpText">0 / 250 XP</small></div><div style="height:7px;border-radius:8px;background:#263a5d;overflow:hidden"><div id="xpBar" style="height:100%;width:0;background:linear-gradient(90deg,#68f6e5,#9af5ad)"></div></div>
+ <button class="btn" id="saveName" style="margin-top:16px">СОХРАНИТЬ ПРОФИЛЬ</button><button class="btn alt" id="profileBack" style="margin-top:8px">НАЗАД</button>
+</div></section>
+
+<section class="screen hidden" id="skinsScreen"><div class="panel">
+ <div class="eyebrow">HANGAR · CUSTOMIZATION</div><h1>Ангар пилота</h1><p>Выбери стиль своего корабля. Новые модели открываются за собранные ядра.</p>
+ <div class="row"><b>Баланс ядер</b><b style="color:var(--gold)" id="hangarBalance">0 ◈</b></div>
+ <div class="grid" id="skinGrid"></div><button class="btn alt" id="skinsBack">НАЗАД В МЕНЮ</button>
+</div></section>
+
+<section class="screen hidden" id="mapsScreen"><div class="panel">
+ <div class="eyebrow">SECTOR SELECT · 3 WORLDS</div><h1>Выбор карты</h1><p>Выбери сектор для следующего полёта. У каждой локации собственная атмосфера.</p>
+ <div class="grid" id="mapGrid"></div><button class="btn alt" id="mapsBack">НАЗАД В МЕНЮ</button>
+</div></section>
+
+<section class="screen hidden" id="savesScreen"><div class="panel">
+ <div class="eyebrow">FLIGHT RECORDS · LOCAL DATA</div><h1>Сохранения</h1><p>Слоты хранят твой рекорд, опыт, валюту и выбранный корабль. Данные доступны в этом браузере.</p>
+ <div id="saveList"></div><button class="btn alt" id="savesBack">НАЗАД В МЕНЮ</button>
+</div></section>
+
+<section class="screen hidden" id="settingsScreen"><div class="panel">
+ <div class="eyebrow">SYSTEM CONFIGURATION</div><h1>Настройки</h1>
+ <div class="row"><span>Звуковые эффекты</span><button class="iconbtn" id="soundToggle">ВКЛ</button></div>
+ <div class="row"><span>Экранные кнопки</span><button class="iconbtn" id="touchToggle">ВКЛ</button></div>
+ <div class="row"><span>Эффекты и частицы</span><button class="iconbtn" id="fxToggle">ВКЛ</button></div>
+ <div class="row"><span>Тряска при столкновении</span><button class="iconbtn" id="shakeToggle">ВКЛ</button></div>
+ <button class="btn alt" id="settingsBack">НАЗАД В МЕНЮ</button>
+</div></section>
+
+<section class="screen hidden" id="pauseScreen"><div class="panel"><div class="eyebrow">FLIGHT PAUSED</div><h1>Пауза</h1><p>Твой забег приостановлен.</p><button class="btn" id="resumeBtn">ПРОДОЛЖИТЬ</button><button class="btn alt" id="saveRunBtn" style="margin-top:8px">СОХРАНИТЬ ЗАБЕГ</button><button class="btn alt" id="quitBtn" style="margin-top:8px">В ГЛАВНОЕ МЕНЮ</button></div></section>
+
+<section class="screen hidden" id="upgradeScreen"><div class="panel"><div class="eyebrow">PICK YOUR BOOST</div><h1>Модуль улучшения</h1><p>Выбери бонус на текущий забег.</p><div id="upgradeChoices" class="menugrid"></div></div></section>
+
+<section class="screen hidden" id="gameOver"><div class="panel"><div class="eyebrow">FLIGHT REPORT</div><h1 id="overHeading">Забег завершён</h1><div class="statgrid"><div class="statcard"><small>СЧЁТ</small><b id="finalScore">0</b></div><div class="statcard"><small>ЯДРА</small><b id="finalCores">0</b></div></div><p id="overMessage"></p><button class="btn" id="retryBtn">ЕЩЁ ОДИН ЗАБЕГ</button><button class="btn alt" id="overMenuBtn" style="margin-top:8px">В ГЛАВНОЕ МЕНЮ</button></div></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('game'),ctx=cv.getContext('2d'),CW=540,CH=960;
+let dpr=1,scale=1;function resize(){let r=$('app').getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cv.width=r.width*dpr;cv.height=r.height*dpr;scale=cv.width/CW;ctx.setTransform(scale,0,0,scale,0,0)}resize();addEventListener('resize',resize);
+const skins=[
+['pulse','Pulse','#68f6e5',0],['rose','Rosewave','#ff639f',12],['solar','Solar Flare','#ffd36b',25],['violet','Voidrunner','#ae83ff',40],['toxic','Toxic Bloom','#a6f36d',55],['ice','Cryo','#82baff',75],
+['ember','Ember','#ff854d',95],['ocean','Deep Sea','#4ca8ff',120],['lime','Limewire','#d1ff65',145],['plum','Nebula','#d27bff',175],['mint','Mintbyte','#65ffc0',210],['ruby','Ruby Core','#ff456c',250],
+['white','Ghostlight','#e9f4ff',300],['sunset','Afterglow','#ff9c73',360],['arc','Arc Angel','#6d8dff',430],['acid','Acid Jazz','#e3ff4f',510],['prism','Prism','#ff75dc',600],['legend','Eclipse','#f5c5ff',750]
+].map(([id,name,color,cost])=>({id,name,color,cost}));
+const maps=[{id:'city',name:'Neon City',desc:'Неоновый мегаполис',accent:'#68f6e5',top:'#14264a',bottom:'#070b18'},{id:'ice',name:'Frozen Planet',desc:'Ледяные равнины',accent:'#9be8ff',top:'#173b62',bottom:'#071525'},{id:'magma',name:'Magma Zone',desc:'Вулканический сектор',accent:'#ff9a55',top:'#4b1c35',bottom:'#160b1c'}];
+let data=loadData(),slot=+(localStorage.nrSlot||0),state='menu',last=0,raf=0,toastTimer=0;
+function fresh(){return {name:'Пилот',best:0,runs:0,cores:0,xp:0,selected:'pulse',selectedMap:'city',unlocked:['pulse'],settings:{sound:true,touch:true,fx:true,shake:true},lastScore:0,lastCores:0}}
+function loadData(){try{let x=JSON.parse(localStorage.nrProfiles||'null');return Array.isArray(x)&&x.length===3?x.map(v=>({...fresh(),...v,settings:{...fresh().settings,...(v.settings||{})}})):[fresh(),fresh(),fresh()]}catch(e){return [fresh(),fresh(),fresh()]}}
+function saveData(){localStorage.nrProfiles=JSON.stringify(data);localStorage.nrSlot=slot}
+let profile=()=>data[slot],settings=()=>profile().settings;
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1300)}
+function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.add('hidden'));$(id).classList.remove('hidden')}
+function beep(f=620,d=.07){if(!settings().sound)return;try{let a=beep.a||(beep.a=new(window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function xpNeed(level){return 250+(level-1)*125}
+function xpLevel(total){let level=1,left=Math.max(0,total);while(left>=xpNeed(level)){left-=xpNeed(level);level++}return {level,progress:left,needed:xpNeed(level)}}
+function updateMenu(){let p=profile(),lvl=xpLevel(p.xp).level;$('menuName').textContent=p.name;$('menuRank').textContent='Уровень '+lvl+' · '+rank(lvl);$('menuAvatar').textContent=avatar(lvl);$('bestHud').textContent=p.best}
+function rank(l){return l>=15?'Легенда':l>=8?'Элитный пилот':l>=4?'Ас пилот':'Новичок'}
+function avatar(l){return l>=15?'👑':l>=8?'🚀':l>=4?'⚡':'✦'}
+function renderProfile(){let p=profile(),xp=xpLevel(p.xp),lvl=xp.level,prog=xp.progress;$('profileAvatar').textContent=avatar(lvl);$('profileName').textContent=p.name;$('profileSub').textContent='Уровень '+lvl+' · '+rank(lvl);$('nameInput').value=p.name;$('profileBest').textContent=p.best;$('profileRuns').textContent=p.runs;$('profileCores').textContent=p.cores;$('profileSkins').textContent=p.unlocked.length+'/'+skins.length;$('xpText').textContent=prog+' / '+xp.needed+' XP';$('xpBar').style.width=(prog/xp.needed*100)+'%'}
+function renderSkins(){let p=profile();$('hangarBalance').textContent=p.cores+' ◈';$('skinGrid').innerHTML='';skins.forEach(s=>{let unlocked=p.unlocked.includes(s.id),b=document.createElement('button');b.className='skin'+(p.selected===s.id?' sel':'')+(!unlocked?' lock':'');b.innerHTML=`<div class="swatch" style="background:${s.color};color:${s.color}"></div><b>${s.name}</b><small>${unlocked?(p.selected===s.id?'ВЫБРАН':'ОТКРЫТ'):s.cost+' ◈'}</small>`;b.disabled=!unlocked;b.onclick=()=>{p.selected=s.id;saveData();renderSkins();toast('Выбран '+s.name);beep(800)};$('skinGrid').appendChild(b)})}
+function renderMaps(){let p=profile();$('mapGrid').innerHTML='';maps.forEach(m=>{let b=document.createElement('button');b.className='skin'+((p.selectedMap||'city')===m.id?' sel':'');b.innerHTML=`<div class="swatch" style="background:linear-gradient(135deg,${m.accent},${m.top});color:${m.accent}"></div><b>${m.name}</b><small>${(p.selectedMap||'city')===m.id?'ВЫБРАНА':m.desc}</small>`;b.onclick=()=>{p.selectedMap=m.id;saveData();renderMaps();toast('Карта: '+m.name);beep(760)};$('mapGrid').appendChild(b)})}
+function renderSaves(){$('saveList').innerHTML='';data.forEach((p,i)=>{let b=document.createElement('button');b.className='save';b.style.width='100%';b.innerHTML=`<strong>Слот ${i+1} ${i===slot?'· АКТИВНЫЙ':''}</strong><small>${p.name} · рекорд ${p.best} · ${p.cores} ядер · уровень ${xpLevel(p.xp).level}</small>`;b.onclick=()=>{slot=i;saveData();updateMenu();renderSaves();toast('Загружен слот '+(i+1))};$('saveList').appendChild(b)})}
+function renderSettings(){let s=settings();[['soundToggle','sound'],['touchToggle','touch'],['fxToggle','fx'],['shakeToggle','shake']].forEach(([id,k])=>$(id).textContent=s[k]?'ВКЛ':'ВЫКЛ');$('touch').classList.toggle('hidden',!s.touch)}
+let player,obs,orbs,particles,stars,score,runCores,spd,spawn,orbSpawn,frame,shield,magnet,boost,shake=0;
+let keys={left:false,right:false};
+function reset(){player={x:270,y:770,vx:0,tilt:0,thrust:0,blink:0};obs=[];orbs=[];particles=[];stars=Array.from({length:105},()=>({x:Math.random()*CW,y:Math.random()*CH,z:Math.random()*2+.5}));score=0;runCores=0;spd=4.2;spawn=30;orbSpawn=15;frame=0;shield=0;magnet=0;boost=0;shake=0;hud()}
+function hud(){$('score').textContent=Math.floor(score);$('runCores').textContent=runCores;$('bestHud').textContent=profile().best}
+function start(){reset();state='playing';show('gameScreenDummy');$('hud').classList.remove('hidden');$('touch').classList.toggle('hidden',!settings().touch);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function burst(x,y,col,n=14){if(!settings().fx)return;for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=Math.random()*4+1;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:28,color:col,size:Math.random()*3+2})}}
+function obstacle(){let lane=1+Math.floor(Math.random()*3);obs.push({x:lane*108+54,y:-60,w:48+Math.random()*25,h:30+Math.random()*20,rot:Math.random()*.4-.2})}
+function orb(){orbs.push({x:40+Math.random()*460,y:-25,phase:Math.random()*6,r:10})}
+function openUpgrade(){state='upgrade';let all=[['Сверхщит','Получить защиту от одного столкновения.',()=>shield++],['Магнит','Ядра притягиваются с большего расстояния.',()=>magnet++],['Гипердвигатель','Больше очков за пройденную дистанцию.',()=>boost++],['Реактивный манёвр','Корабль быстрее реагирует на управление.',()=>player.vx*=.5]];all.sort(()=>Math.random()-.5);$('upgradeChoices').innerHTML='';all.slice(0,4).forEach(([n,d,fn])=>{let b=document.createElement('button');b.className='menuitem';b.innerHTML=n+'<span>'+d+'</span>';b.onclick=()=>{fn();show('gameScreenDummy');state='playing';last=performance.now();raf=requestAnimationFrame(loop)};$('upgradeChoices').appendChild(b)});show('upgradeScreen')}
+function finish(){state='over';let p=profile(),s=Math.floor(score);p.runs++;p.lastScore=s;p.lastCores=runCores;p.cores+=runCores;p.xp+=Math.floor(s/5)+runCores*3;if(s>p.best)p.best=s;skins.forEach(k=>{if(p.cores>=k.cost&&!p.unlocked.includes(k.id))p.unlocked.push(k.id)});saveData();hud();$('finalScore').textContent=s;$('finalCores').textContent=runCores;$('overHeading').textContent=s>=p.best?'Рекордный полёт!':'Забег завершён';$('overMessage').textContent='Получено '+(Math.floor(s/5)+runCores*3)+' XP. Всего ядер в профиле: '+p.cores+'.';show('gameOver')}
+function draw(){ctx.save();if(shake>0&&settings().shake){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
+let map=maps.find(m=>m.id===(profile().selectedMap||'city'))||maps[0];let bg=ctx.createLinearGradient(0,0,0,CH);bg.addColorStop(0,map.top);bg.addColorStop(.52,map.top);bg.addColorStop(1,map.bottom);ctx.fillStyle=bg;ctx.fillRect(0,0,CW,CH);
+ // Distinct scenery for each sector
+ if(map.id==='city'){for(let i=0;i<18;i++){let x=i*34-8,h=90+(i*47%150);ctx.fillStyle=i%2?'#172b4b':'#132440';ctx.fillRect(x,CH-h,25,h);ctx.fillStyle='#69f6e522';for(let j=0;j<4;j++)ctx.fillRect(x+5,CH-h+12+j*18,3,7)}}else if(map.id==='ice'){ctx.fillStyle='#a8eaff18';for(let i=0;i<9;i++){let x=i*70-20;ctx.beginPath();ctx.moveTo(x,CH);ctx.lineTo(x+38,CH-120-(i*37%100));ctx.lineTo(x+82,CH);ctx.fill()}ctx.strokeStyle='#b9f1ff33';ctx.lineWidth=3;for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(i*92,CH-30);ctx.lineTo(i*92+35,CH-170);ctx.stroke()}}else{for(let i=0;i<14;i++){let x=i*43-12,h=75+(i*61%175);ctx.fillStyle=i%2?'#612b3d':'#3b2038';ctx.beginPath();ctx.moveTo(x,CH);ctx.lineTo(x+8,CH-h);ctx.lineTo(x+28,CH-h-18);ctx.lineTo(x+40,CH);ctx.fill();ctx.fillStyle='#ff9a5522';ctx.fillRect(x+12,CH-h+20,4,22)}}
+ // star streaks
+ stars.forEach(s=>{s.y+=spd*s.z*1.7;if(s.y>CH){s.y=-10;s.x=Math.random()*CW}ctx.fillStyle=`rgba(135,210,255,${.15+s.z*.18})`;ctx.fillRect(s.x,s.y,s.z*1.3,s.z*7)});
+ // lane light
+ ctx.strokeStyle=map.accent+'22';ctx.lineWidth=2;for(let x=0;x<=CW;x+=108){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,CH);ctx.stroke()}
+ obs.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.shadowBlur=22;ctx.shadowColor='#ff477d';let g=ctx.createLinearGradient(-o.w/2,-o.h/2,o.w/2,o.h/2);g.addColorStop(0,'#ff9baf');g.addColorStop(.4,'#ff477d');g.addColorStop(1,'#9b225d');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-o.w/2,-o.h/2,o.w,o.h,8);ctx.fill();ctx.strokeStyle='#ffc2d2';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()});
+ orbs.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.phase);ctx.shadowBlur=23;ctx.shadowColor='#ffd36b';ctx.fillStyle='#ffe18a';ctx.beginPath();ctx.moveTo(0,-o.r);ctx.lineTo(o.r*.7,0);ctx.lineTo(0,o.r);ctx.lineTo(-o.r*.7,0);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff4c2';ctx.stroke();ctx.restore()});
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/28);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ // redesigned animated interceptor: twin engines, swept wings and glass cockpit
+ let col=skins.find(s=>s.id===profile().selected)?.color||'#68f6e5';let pulse=1+Math.sin(frame*.22)*.045,flame=16+Math.sin(frame*.8)*7;
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.tilt);ctx.scale(pulse,pulse);
+ ctx.shadowBlur=settings().fx?25:0;ctx.shadowColor=col;
+ let flameGrad=ctx.createLinearGradient(0,8,0,48);flameGrad.addColorStop(0,'#fff6b0');flameGrad.addColorStop(.35,col);flameGrad.addColorStop(1,'#ff5c9b00');
+ for(let x of [-11,11]){ctx.fillStyle=flameGrad;ctx.beginPath();ctx.moveTo(x-4,9);ctx.lineTo(x,flame+25);ctx.lineTo(x+4,9);ctx.closePath();ctx.fill()}
+ // swept wings
+ ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(13,-6);ctx.lineTo(30,13);ctx.lineTo(12,9);ctx.lineTo(7,22);ctx.lineTo(0,15);ctx.lineTo(-7,22);ctx.lineTo(-12,9);ctx.lineTo(-30,13);ctx.lineTo(-13,-6);ctx.closePath();ctx.fill();
+ // armored center fuselage
+ let hull=ctx.createLinearGradient(-12,0,12,0);hull.addColorStop(0,'#dffcff');hull.addColorStop(.45,col);hull.addColorStop(1,'#183b62');ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(9,-10);ctx.lineTo(7,16);ctx.lineTo(0,23);ctx.lineTo(-7,16);ctx.lineTo(-9,-10);ctx.closePath();ctx.fill();
+ // cockpit and wing lights
+ ctx.fillStyle='#eaffff';ctx.beginPath();ctx.ellipse(0,-9,4.7,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1b5275';ctx.beginPath();ctx.ellipse(0,-9,2.4,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.globalAlpha=.9;ctx.fillRect(-24,11,5,3);ctx.fillRect(19,11,5,3);ctx.fillStyle=map.accent;ctx.fillRect(-3,18,6,3);ctx.restore();
+ if(shield){ctx.strokeStyle='#ffd36b99';ctx.lineWidth=3;ctx.shadowBlur=15;ctx.shadowColor='#ffd36b';ctx.beginPath();ctx.arc(player.x,player.y,31+Math.sin(frame*.3)*2,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}
+ ctx.restore();
+}
+function loop(t){if(state!=='playing')return;let dt=Math.min((t-last)/16.67,2);last=t;frame+=dt;score+=dt*.16*(boost?1.18:1);spd=Math.min(11.5,4.2+score/210);
+ player.thrust=Math.sin(frame*.65);let dir=(keys.right?1:0)-(keys.left?1:0);player.vx+=dir*.85*dt;player.vx*=Math.pow(.84,dt);player.x+=player.vx*dt*3.1;player.x=Math.max(26,Math.min(CW-26,player.x));player.tilt+=(dir*.28-player.tilt)*.16*dt;player.blink+=dt;
+ stars.forEach(s=>s.y+=spd*s.z*dt);
+ spawn-=dt;if(spawn<=0){spawn=Math.max(22,56-score/35)+Math.random()*17;obstacle()}
+ orbSpawn-=dt;if(orbSpawn<=0){orbSpawn=42+Math.random()*32;orb()}
+ obs.forEach(o=>o.y+=spd*dt);orbs.forEach(o=>{o.y+=spd*dt;o.phase+=.06*dt;if(magnet&&Math.hypot(o.x-player.x,o.y-player.y)<190){o.x+=(player.x-o.x)*.045*dt;o.y+=(player.y-o.y)*.045*dt}});
+ obs=obs.filter(o=>o.y<CH+60);orbs=orbs.filter(o=>o.y<CH+40);
+ for(let i=orbs.length-1;i>=0;i--){let o=orbs[i];if(Math.hypot(o.x-player.x,o.y-player.y)<29){runCores++;score+=20;burst(o.x,o.y,'#ffd36b',9);orbs.splice(i,1);beep(780,.06);hud();if(runCores%7===0){openUpgrade();return}}}
+ for(let i=obs.length-1;i>=0;i--){let o=obs[i];if(Math.abs(o.x-player.x)<o.w/2+13&&Math.abs(o.y-player.y)<o.h/2+16){if(shield){shield--;obs.splice(i,1);burst(player.x,player.y,'#ffd36b',22);toast('Щит спас корабль!');beep(260)}else{burst(player.x,player.y,'#ff639f',28);shake=12;finish();return}}}
+ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=dt});particles=particles.filter(p=>p.life>0);if(frame%12<dt)hud();draw();raf=requestAnimationFrame(loop)}
+function pause(){if(state==='playing'){state='paused';show('pauseScreen')}}
+function resume(){if(state==='paused'){state='playing';show('gameScreenDummy');last=performance.now();raf=requestAnimationFrame(loop)}}
+function hold(id,k){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
+hold('left','left');hold('right','right');
+// Touch swipe steering: slide a finger horizontally anywhere on the playfield.
+let swipePointer=null,swipeStartX=0,swipeLastX=0;
+cv.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;swipePointer=e.pointerId;swipeStartX=e.clientX;swipeLastX=e.clientX;keys.left=false;keys.right=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(swipePointer!==e.pointerId||state!=='playing')return;let dx=e.clientX-swipeStartX;if(Math.abs(dx)<16){keys.left=false;keys.right=false;return}keys.left=dx<0;keys.right=dx>0;swipeLastX=e.clientX});
+function endSwipe(e){if(swipePointer!==null&&(!e||e.pointerId===swipePointer)){swipePointer=null;keys.left=false;keys.right=false}}
+cv.addEventListener('pointerup',endSwipe);cv.addEventListener('pointercancel',endSwipe);cv.addEventListener('lostpointercapture',endSwipe);
+addEventListener('keydown',e=>{if(['ArrowLeft','KeyA'].includes(e.code)){keys.left=true;e.preventDefault()}if(['ArrowRight','KeyD'].includes(e.code)){keys.right=true;e.preventDefault()}if(e.code==='Escape')pause()});addEventListener('keyup',e=>{if(['ArrowLeft','KeyA'].includes(e.code))keys.left=false;if(['ArrowRight','KeyD'].includes(e.code))keys.right=false});
+$('startBtn').onclick=start;$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('retryBtn').onclick=start;
+$('quitBtn').onclick=()=>{state='menu';show('mainMenu');updateMenu()};$('overMenuBtn').onclick=()=>{state='menu';show('mainMenu');updateMenu()};
+$('skinsBtn').onclick=()=>{renderSkins();show('skinsScreen')};$('skinsBack').onclick=()=>{show('mainMenu');updateMenu()};
+$('mapsBtn').onclick=()=>{renderMaps();show('mapsScreen')};$('mapsBack').onclick=()=>{show('mainMenu');updateMenu()};
+$('profileBtn').onclick=()=>{renderProfile();show('profileScreen')};$('profileQuick').onclick=()=>{renderProfile();show('profileScreen')};$('profileBack').onclick=()=>show('mainMenu');
+$('saveName').onclick=()=>{let n=$('nameInput').value.trim().slice(0,18)||'Пилот';profile().name=n;saveData();renderProfile();updateMenu();toast('Профиль сохранён');beep(720)};
+$('savesBtn').onclick=()=>{renderSaves();show('savesScreen')};$('savesBack').onclick=()=>show('mainMenu');
+$('settingsBtn').onclick=()=>{renderSettings();show('settingsScreen')};$('settingsBack').onclick=()=>show('mainMenu');
+[['soundToggle','sound'],['touchToggle','touch'],['fxToggle','fx'],['shakeToggle','shake']].forEach(([id,k])=>$(id).onclick=()=>{settings()[k]=!settings()[k];saveData();renderSettings()});
+$('saveRunBtn').onclick=()=>{profile().lastScore=Math.floor(score);profile().lastCores=runCores;saveData();toast('Результат забега записан');beep(700)};
+$('upgradeScreen').classList.add('hidden');
+ // canvas still draws behind menus; pause the simulation while in menus
+ reset();draw();updateMenu();
+ // Keep a subtle animated menu background
+ function idle(){if(state==='menu'||state==='paused'){frame+=.35;stars.forEach(s=>{s.y+=.4*s.z;if(s.y>CH)s.y=0});draw()}requestAnimationFrame(idle)}requestAnimationFrame(idle);
+})();
+</script></body></html>
